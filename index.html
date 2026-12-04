@@ -339,32 +339,84 @@
   <div id="modalAgen" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3 text-xs">
       <h3 id="titleModalAgen" class="font-extrabold text-base text-slate-800 border-b pb-2">Atur DO Harian Agen</h3>
-Nama PT Agen
-Plat Nomor
-Supir Default
-Nomor DO Harian
-Jumlah Tabung DO
-Status Armada
-Aktif
-Nonaktif
+      <input type="hidden" id="agenRowIndex" value="-1">
+      <div>
+        <label class="block font-bold mb-1">Nama PT Agen</label>
+        <input type="text" id="formNamaAgen" class="w-full p-2.5 border rounded-lg uppercase">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Plat Nomor</label>
+          <input type="text" id="formPlatAgen" class="w-full p-2.5 border rounded-lg uppercase font-mono">
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Supir Default</label>
+          <input type="text" id="formSupirAgen" class="w-full p-2.5 border rounded-lg uppercase">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1 text-emerald-700">Nomor DO Harian</label>
+          <input type="text" id="formNoDO" placeholder="Contoh: DO-001" class="w-full p-2.5 border border-emerald-400 rounded-lg bg-emerald-50 font-bold">
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-emerald-700">Jumlah Tabung DO</label>
+          <input type="number" id="formTargetDO" placeholder="560" class="w-full p-2.5 border border-emerald-400 rounded-lg bg-emerald-50 font-bold">
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Status Armada</label>
+        <select id="formStatusAgen" class="w-full p-2.5 border rounded-lg">
+          <option value="Aktif">Aktif</option>
+          <option value="Nonaktif">Nonaktif</option>
+        </select>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="document.getElementById('modalAgen').classList.add('hidden')" class="flex-1 py-2.5 bg-slate-100 font-bold rounded-xl">Batal</button>
+        <button onclick="simpanMasterAgen()" class="flex-1 py-2.5 navy-header text-amber-400 font-bold rounded-xl">Simpan DO</button>
+      </div>
+    </div>
+  </div>
 
+  <div id="modalEditLog" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3 text-xs">
+      <h3 class="font-extrabold text-base text-slate-800 border-b pb-2">Koreksi Data DO Transaksi</h3>
+      <input type="hidden" id="editLogRow">
+      <div>
+        <label class="block font-bold mb-1">Nama PT Agen</label>
+        <input type="text" id="editLogAgen" class="w-full p-2.5 border rounded-lg uppercase">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Plat Nomor</label>
+          <input type="text" id="editLogPlat" class="w-full p-2.5 border rounded-lg uppercase font-mono">
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Nama Supir</label>
+          <input type="text" id="editLogSupir" class="w-full p-2.5 border rounded-lg uppercase">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Nomor DO</label>
+          <input type="text" id="editLogNoDO" class="w-full p-2.5 border rounded-lg font-bold">
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Jumlah Tabung DO</label>
+          <input type="number" id="editLogJumlah" class="w-full p-2.5 border rounded-lg font-bold">
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Catatan Admin DO</label>
+        <input type="text" id="editLogCatatan" placeholder="Keterangan tambahan..." class="w-full p-2.5 border rounded-lg">
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="document.getElementById('modalEditLog').classList.add('hidden')" class="flex-1 py-2.5 bg-slate-100 font-bold rounded-xl">Batal</button>
+        <button onclick="simpanEditLog()" class="flex-1 py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Simpan Koreksi</button>
+      </div>
+    </div>
+  </div>
 
-
-Batal
-Simpan DO
-
-
-Koreksi Data DO Transaksi
-
-Nama PT Agen
-Plat Nomor
-Nama Supir
-Nomor DO
-Jumlah Tabung DO
-Catatan Admin DO
-Batal
-Simpan Koreksi
-```html
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby0x9bvLTz39PRy7d5HCsn4LADIhBz88RhIoZ21lIvRTHTd9OvtFuiUlSsl77KTx2afLg/exec';
 
