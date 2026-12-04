@@ -379,7 +379,7 @@ Simpan Koreksi
       document.getElementById('dateNow').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }, 1000);
 
-    window.onload = function() {
+     window.onload = function() {
       loadData();
       startCamera('in');
     };
@@ -413,24 +413,55 @@ Simpan Koreksi
       const curIn = secIn.value;
       const curOut = secOut.value;
 
-      let optSec = '<option value="">-- Pilih Nama Security --</option>';
+      secIn.innerHTML = '';
+      secOut.innerHTML = '';
+
+      const defSecIn = document.createElement('option');
+      defSecIn.value = '';
+      defSecIn.textContent = '-- Pilih Nama Security --';
+      secIn.appendChild(defSecIn);
+
+      const defSecOut = document.createElement('option');
+      defSecOut.value = '';
+      defSecOut.textContent = '-- Pilih Nama Security --';
+      secOut.appendChild(defSecOut);
+
       db.security.forEach(function(s) {
-        optSec += '<option value="' + s.nama + '">' + s.nama + ' (Shift ' + s.shift + ')</option>';
+        const opt1 = document.createElement('option');
+        opt1.value = s.nama;
+        opt1.textContent = s.nama + ' (Shift ' + s.shift + ')';
+        secIn.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = s.nama;
+        opt2.textContent = s.nama + ' (Shift ' + s.shift + ')';
+        secOut.appendChild(opt2);
       });
-      secIn.innerHTML = optSec;
-      secOut.innerHTML = optSec;
-      if (curIn) secIn.value = curIn;
-      if (curOut) secOut.value = curOut;
+
+      if (curIn) { secIn.value = curIn; }
+      if (curOut) { secOut.value = curOut; }
 
       const selArmada = document.getElementById('pilihArmada');
-      let optArm = '<option value="">-- Pilih Plat Nomor Truk Agen --</option>';
+      selArmada.innerHTML = '';
+
+      const defArm = document.createElement('option');
+      defArm.value = '';
+      defArm.textContent = '-- Pilih Plat Nomor Truk Agen --';
+      selArmada.appendChild(defArm);
+
       db.agen.forEach(function(a, idx) {
         if (a.status === 'Aktif') {
-          optArm += '<option value="' + idx + '">' + a.plat + ' — ' + a.namaAgen + '</option>';
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = a.plat + ' - ' + a.namaAgen;
+          selArmada.appendChild(opt);
         }
       });
-      optArm += '<option value="MANUAL">+ Input Plat Nomor Baru / Cadangan</option>';
-      selArmada.innerHTML = optArm;
+
+      const manArm = document.createElement('option');
+      manArm.value = 'MANUAL';
+      manArm.textContent = '+ Input Plat Nomor Baru / Cadangan';
+      selArmada.appendChild(manArm);
     }
 
     function onPilihArmada() {
@@ -457,7 +488,7 @@ Simpan Koreksi
 
     async function startCamera(mode) {
       const isIn = mode === 'in';
-      if (isIn) fotoInBase64 = ''; else fotoOutBase64 = '';
+      if (isIn) { fotoInBase64 = ''; } else { fotoOutBase64 = ''; }
 
       const video = document.getElementById(isIn ? 'videoIn' : 'videoOut');
       const preview = document.getElementById(isIn ? 'previewIn' : 'previewOut');
@@ -483,7 +514,7 @@ Simpan Koreksi
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
 
-      if (isIn) fotoInBase64 = dataUrl; else fotoOutBase64 = dataUrl;
+      if (isIn) { fotoInBase64 = dataUrl; } else { fotoOutBase64 = dataUrl; }
       preview.src = dataUrl;
       preview.classList.remove('hidden');
       video.classList.add('hidden');
@@ -499,7 +530,11 @@ Simpan Koreksi
       if (!supir) { alert('Isi nama supir yang membawa kendaraan!'); return; }
       if (!fotoInBase64) { alert('Ambil foto mobil agen masuk terlebih dahulu!'); return; }
 
-      let namaAgen = '', plat = '', noDO = '-', jumlahDO = 0;
+      let namaAgen = '';
+      let plat = '';
+      let noDO = '-';
+      let jumlahDO = 0;
+
       if (pilih === 'MANUAL') {
         namaAgen = document.getElementById('manualNamaAgen').value.trim().toUpperCase();
         plat = document.getElementById('manualPlat').value.trim().toUpperCase();
@@ -537,36 +572,87 @@ Simpan Koreksi
       const aktif = db.logs.filter(function(l) { return l.status === 'DI DALAM'; });
       document.getElementById('countAntrian').innerText = aktif.length;
       const tbody = document.getElementById('tbodyAntrian');
+      tbody.innerHTML = '';
 
       if (aktif.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada truk agen yang sedang antre di dalam area.</td></tr>';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'p-6 text-center text-slate-400';
+        td.textContent = 'Tidak ada truk agen yang sedang antre di dalam area.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
-      tbody.innerHTML = aktif.map(function(l, i) {
-        return '<tr class="hover:bg-amber-50/50">' +
-          '<td class="p-2.5 font-bold">' + (i + 1) + '</td>' +
-          '<td class="p-2.5 whitespace-nowrap font-mono text-[11px]">' + l.waktuMasuk + '</td>' +
-          '<td class="p-2.5"><span class="font-extrabold text-slate-900 bg-amber-200 px-1.5 py-0.5 rounded font-mono">' + l.plat + '</span><br><span class="text-[11px] font-semibold text-slate-700">' + l.namaAgen + '</span></td>' +
-          '<td class="p-2.5 font-semibold">' + l.supir + '</td>' +
-          '<td class="p-2.5"><span class="font-bold text-emerald-700">' + l.jumlahDO + ' Tbg</span><br><span class="text-[10px] text-slate-400">' + l.noDO + '</span></td>' +
-          '<td class="p-2.5 text-center"><button onclick="bukaModalOut(' + l.rowIndex + ')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm">Proses Keluar</button></td>' +
-        '</tr>';
-      }).join('');
+      aktif.forEach(function(l, i) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-amber-50/50';
+
+        const td1 = document.createElement('td');
+        td1.className = 'p-2.5 font-bold';
+        td1.textContent = i + 1;
+
+        const td2 = document.createElement('td');
+        td2.className = 'p-2.5 whitespace-nowrap font-mono text-[11px]';
+        td2.textContent = l.waktuMasuk;
+
+        const td3 = document.createElement('td');
+        td3.className = 'p-2.5';
+        const spPlat = document.createElement('span');
+        spPlat.className = 'font-extrabold text-slate-900 bg-amber-200 px-1.5 py-0.5 rounded font-mono';
+        spPlat.textContent = l.plat;
+        const divAgen = document.createElement('div');
+        divAgen.className = 'text-[11px] font-semibold text-slate-700 mt-1';
+        divAgen.textContent = l.namaAgen;
+        td3.appendChild(spPlat);
+        td3.appendChild(divAgen);
+
+        const td4 = document.createElement('td');
+        td4.className = 'p-2.5 font-semibold';
+        td4.textContent = l.supir;
+
+        const td5 = document.createElement('td');
+        td5.className = 'p-2.5';
+        const divTbg = document.createElement('div');
+        divTbg.className = 'font-bold text-emerald-700';
+        divTbg.textContent = l.jumlahDO + ' Tbg';
+        const divNo = document.createElement('div');
+        divNo.className = 'text-[10px] text-slate-400';
+        divNo.textContent = l.noDO;
+        td5.appendChild(divTbg);
+        td5.appendChild(divNo);
+
+        const td6 = document.createElement('td');
+        td6.className = 'p-2.5 text-center';
+        const btn = document.createElement('button');
+        btn.className = 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm';
+        btn.textContent = 'Proses Keluar';
+        btn.onclick = function() { bukaModalOut(l.rowIndex); };
+        td6.appendChild(btn);
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        tr.appendChild(td4);
+        tr.appendChild(td5);
+        tr.appendChild(td6);
+        tbody.appendChild(tr);
+      });
     }
 
     function bukaModalOut(rowIndex) {
       const log = db.logs.find(function(x) { return x.rowIndex === rowIndex; });
-      if (!log) return;
+      if (!log) { return; }
 
       document.getElementById('outRowIndex').value = log.rowIndex;
       document.getElementById('outPlatHidden').value = log.plat;
-      document.getElementById('outInfoPlat').innerText = log.plat + ' — Supir: ' + log.supir;
+         document.getElementById('outInfoPlat').innerText = log.plat + ' - Supir: ' + log.supir;
       document.getElementById('outInfoAgen').innerText = log.namaAgen;
       document.getElementById('outInfoDO').innerText = 'Data DO Admin: ' + log.noDO + ' (' + log.jumlahDO + ' Tabung 3kg)';
 
       const secInVal = document.getElementById('secJaga').value;
-      if (secInVal) document.getElementById('secKeluar').value = secInVal;
+      if (secInVal) { document.getElementById('secKeluar').value = secInVal; }
 
       document.getElementById('modalGateOut').classList.remove('hidden');
       startCamera('out');
@@ -601,223 +687,363 @@ Simpan Koreksi
       }
       showLoader(false);
     }
-function switchView(view) {
-document.getElementById('viewSecurity').classList.toggle('hidden', view !== 'security');
-document.getElementById('viewLogin').classList.toggle('hidden', view !== 'login');
-document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
-document.getElementById('btnNavAdmin').classList.toggle('hidden', view !== 'security');
-document.getElementById('btnNavSec').classList.toggle('hidden', view === 'security');
-}
-async function prosesLogin() {
-const u = document.getElementById('loginUser').value;
-const p = document.getElementById('loginPass').value;
-showLoader(true, 'Memverifikasi akun Admin DO...');
-try {
-const res = await fetch(API_URL, {
-method: 'POST',
-body: JSON.stringify({ action: 'login', username: u, password: p })
-});
-const json = await res.json();
-if (json.status === 'success') {
-switchView('admin');
-} else {
-alert(json.message);
-}
-} catch (e) {
-alert('Gagal terhubung ke server login.');
-}
-showLoader(false);
-}
-function switchAdminTab(tab) {
-document.getElementById('tabRekapAdmin').classList.toggle('hidden', tab !== 'rekap');
-document.getElementById('tabMasterAdmin').classList.toggle('hidden', tab !== 'master');
-document.getElementById('btnTabRekap').className = tab === 'rekap'
-? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-amber-400'
-: 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border';
-document.getElementById('btnTabMaster').className = tab === 'master'
-? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-amber-400'
-: 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border';
-}
-function renderLogAdmin() {
-const tglVal = document.getElementById('filterTanggal').value;
-const q = document.getElementById('cariLog').value.toLowerCase();
-let list = db.logs;
-if (tglVal) {
-const parts = tglVal.split('-');
-const target = parts[2] + '/' + parts[1] + '/' + parts[0];
-list = list.filter(function(l) { return l.waktuMasuk.includes(target); });
-document.getElementById('labelPeriodePrint').innerText = 'Tanggal Laporan: ' + target;
-} else {
-document.getElementById('labelPeriodePrint').innerText = 'Periode: Semua Data Transaksi';
-}
-if (q) {
-list = list.filter(function(l) {
-return l.namaAgen.toLowerCase().includes(q) || l.plat.toLowerCase().includes(q) || l.supir.toLowerCase().includes(q);
-});
-}
-currentFilteredLogs = list;
-document.getElementById('statTruk').innerText = list.length;
-document.getElementById('statDalam').innerText = list.filter(function(l) { return l.status === 'DI DALAM'; }).length;
-document.getElementById('statKeluar').innerText = list.filter(function(l) { return l.status === 'KELUAR'; }).length;
-const totalTbg = list.reduce(function(sum, l) { return sum + Number(l.jumlahDO || 0); }, 0);
-document.getElementById('statTabung').innerText = totalTbg.toLocaleString('id-ID');
-const tbody = document.getElementById('tbodyLogAdmin');
-if (list.length === 0) {
-tbody.innerHTML = 'Belum ada data transaksi pada filter ini.';
-return;
-}
-tbody.innerHTML = list.map(function(l, i) {
-const stBadge = l.status === 'DI DALAM'
-? 'DI DALAM'
-: 'KELUAR';
-const linkIn = l.fotoMasuk && l.fotoMasuk !== '-' ? 'Masuk' : '-';
-const linkOut = l.fotoKeluar && l.fotoKeluar !== '-' ? ' | Keluar' : '';
-return '' +
-'' + (i + 1) + '' +
-'In: ' + l.waktuMasuk + '
-Out: ' + l.waktuKeluar + '
-' + stBadge + '' +
-'' + l.plat + '
-' + l.namaAgen + '' +
-'' + l.supir + '' +
-'' + l.noDO + '
-' + l.jumlahDO + ' Tabung' + (l.catatan ? '
-' + l.catatan + '' : '') + '' +
-'In: ' + l.secMasuk + '
-Out: ' + l.secKeluar + '' +
-'' + linkIn + linkOut + '' +
-'Edit DO' +
-'';
-}).join('');
-}
-function resetFilterTanggal() {
-document.getElementById('filterTanggal').value = '';
-renderLogAdmin();
-}
-function cetakPDF() {
-const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-document.getElementById('tglCetakPrint').innerText = 'Sukabumi, ' + tgl;
-window.print();
-}
-function downloadCSV() {
-let csv = 'No,Waktu Masuk,Waktu Keluar,Nama PT Agen,Plat Nomor,Nama Supir,Nomor DO,Jumlah Tabung 3kg,Status,Security Masuk,Security Keluar,Catatan\n';
-currentFilteredLogs.forEach(function(l, i) {
-csv += [
-i + 1, '"' + l.waktuMasuk + '"', '"' + l.waktuKeluar + '"',
-'"' + l.namaAgen + '"', '"' + l.plat + '"', '"' + l.supir + '"',
-'"' + l.noDO + '"', l.jumlahDO, '"' + l.status + '"',
-'"' + l.secMasuk + '"', '"' + l.secKeluar + '"', '"' + l.catatan + '"'
-].join(',') + '\n';
-});
-const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-const url = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href = url;
-a.download = 'Rekap_Gate_LPG_SPPBE_' + Date.now() + '.csv';
-a.click();
-}
-function renderMasterAgen() {
-const q = document.getElementById('cariMaster').value.toLowerCase();
-const filtered = db.agen.filter(function(a) {
-return a.namaAgen.toLowerCase().includes(q) || a.plat.toLowerCase().includes(q) || a.supir.toLowerCase().includes(q);
-});
-document.getElementById('tbodyMasterAgen').innerHTML = filtered.map(function(a) {
-return '' +
-'' + a.namaAgen + '' +
-'' + a.plat + '' +
-'' + a.supir + '' +
-'' + (a.noDO || '-') + '' +
-'' + a.targetDO + ' Tabung' +
-'Atur DO' +
-'';
-}).join('');
-}
-function bukaModalAgen(rowIndex) {
-if (rowIndex === -1) {
-document.getElementById('titleModalAgen').innerText = 'Tambah Armada Agen Baru';
-document.getElementById('agenRowIndex').value = -1;
-document.getElementById('formNamaAgen').value = '';
-document.getElementById('formPlatAgen').value = '';
-document.getElementById('formSupirAgen').value = '';
-document.getElementById('formNoDO').value = '';
-document.getElementById('formTargetDO').value = 560;
-document.getElementById('formStatusAgen').value = 'Aktif';
-} else {
-const a = db.agen.find(function(x) { return x.rowIndex === rowIndex; });
-if (!a) return;
-document.getElementById('titleModalAgen').innerText = 'Atur DO Harian Agen';
-document.getElementById('agenRowIndex').value = a.rowIndex;
-document.getElementById('formNamaAgen').value = a.namaAgen;
-document.getElementById('formPlatAgen').value = a.plat;
-document.getElementById('formSupirAgen').value = a.supir;
-document.getElementById('formNoDO').value = a.noDO;
-document.getElementById('formTargetDO').value = a.targetDO;
-document.getElementById('formStatusAgen').value = a.status;
-}
-document.getElementById('modalAgen').classList.remove('hidden');
-}
-async function simpanMasterAgen() {
-const rowIndex = parseInt(document.getElementById('agenRowIndex').value, 10);
-const payload = {
-action: rowIndex === -1 ? 'tambahAgen' : 'updateDOAgen',
-rowIndex: rowIndex,
-namaAgen: document.getElementById('formNamaAgen').value.trim().toUpperCase(),
-plat: document.getElementById('formPlatAgen').value.trim().toUpperCase(),
-supir: document.getElementById('formSupirAgen').value.trim().toUpperCase(),
-noDO: document.getElementById('formNoDO').value.trim().toUpperCase(),
-targetDO: document.getElementById('formTargetDO').value,
-status: document.getElementById('formStatusAgen').value
-};
-if (!payload.namaAgen || !payload.plat) { alert('Nama PT Agen dan Plat Nomor wajib diisi!'); return; }
-document.getElementById('modalAgen').classList.add('hidden');
-showLoader(true, 'Menyimpan pengaturan DO agen...');
-try {
-const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-const json = await res.json();
-alert(json.message);
-loadData();
-} catch (e) {
-alert('Gagal menyimpan data agen.');
-}
-showLoader(false);
-}
-function bukaModalEditLog(rowIndex) {
-const l = db.logs.find(function(x) { return x.rowIndex === rowIndex; });
-if (!l) return;
-document.getElementById('editLogRow').value = l.rowIndex;
-document.getElementById('editLogAgen').value = l.namaAgen;
-document.getElementById('editLogPlat').value = l.plat;
-document.getElementById('editLogSupir').value = l.supir;
-document.getElementById('editLogNoDO').value = l.noDO;
-document.getElementById('editLogJumlah').value = l.jumlahDO;
-document.getElementById('editLogCatatan').value = l.catatan;
-document.getElementById('modalEditLog').classList.remove('hidden');
-}
-async function simpanEditLog() {
-const payload = {
-action: 'editLogAdmin',
-rowIndex: document.getElementById('editLogRow').value,
-namaAgen: document.getElementById('editLogAgen').value.trim().toUpperCase(),
-plat: document.getElementById('editLogPlat').value.trim().toUpperCase(),
-supir: document.getElementById('editLogSupir').value.trim().toUpperCase(),
-noDO: document.getElementById('editLogNoDO').value.trim().toUpperCase(),
-jumlahDO: document.getElementById('editLogJumlah').value,
-catatan: document.getElementById('editLogCatatan').value.trim()
-};
-document.getElementById('modalEditLog').classList.add('hidden');
-showLoader(true, 'Menyimpan koreksi DO...');
-try {
-const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-const json = await res.json();
-alert(json.message);
-loadData();
-} catch (e) {
-alert('Gagal menyimpan koreksi DO.');
-}
-showLoader(false);
-}
+
+    function switchView(view) {
+      document.getElementById('viewSecurity').classList.toggle('hidden', view !== 'security');
+      document.getElementById('viewLogin').classList.toggle('hidden', view !== 'login');
+      document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('btnNavAdmin').classList.toggle('hidden', view !== 'security');
+      document.getElementById('btnNavSec').classList.toggle('hidden', view === 'security');
+    }
+
+    async function prosesLogin() {
+      const u = document.getElementById('loginUser').value;
+      const p = document.getElementById('loginPass').value;
+      showLoader(true, 'Memverifikasi akun Admin DO...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', username: u, password: p })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          switchView('admin');
+        } else {
+          alert(json.message);
+        }
+      } catch (e) {
+        alert('Gagal terhubung ke server login.');
+      }
+      showLoader(false);
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById('tabRekapAdmin').classList.toggle('hidden', tab !== 'rekap');
+      document.getElementById('tabMasterAdmin').classList.toggle('hidden', tab !== 'master');
+      document.getElementById('btnTabRekap').className = tab === 'rekap'
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-amber-400'
+        : 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border';
+      document.getElementById('btnTabMaster').className = tab === 'master'
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-amber-400'
+        : 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border';
+    }
+
+    function renderLogAdmin() {
+      const tglVal = document.getElementById('filterTanggal').value;
+      const q = document.getElementById('cariLog').value.toLowerCase();
+      let list = db.logs;
+
+      if (tglVal) {
+        const parts = tglVal.split('-');
+        const target = parts[2] + '/' + parts[1] + '/' + parts[0];
+        list = list.filter(function(l) { return l.waktuMasuk.includes(target); });
+        document.getElementById('labelPeriodePrint').innerText = 'Tanggal Laporan: ' + target;
+      } else {
+        document.getElementById('labelPeriodePrint').innerText = 'Periode: Semua Data Transaksi';
+      }
+
+      if (q) {
+        list = list.filter(function(l) {
+          return l.namaAgen.toLowerCase().includes(q) || l.plat.toLowerCase().includes(q) || l.supir.toLowerCase().includes(q);
+        });
+      }
+
+      currentFilteredLogs = list;
+      document.getElementById('statTruk').innerText = list.length;
+      document.getElementById('statDalam').innerText = list.filter(function(l) { return l.status === 'DI DALAM'; }).length;
+      document.getElementById('statKeluar').innerText = list.filter(function(l) { return l.status === 'KELUAR'; }).length;
+      const totalTbg = list.reduce(function(sum, l) { return sum + Number(l.jumlahDO || 0); }, 0);
+      document.getElementById('statTabung').innerText = totalTbg.toLocaleString('id-ID');
+
+      const tbody = document.getElementById('tbodyLogAdmin');
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 8;
+        td.className = 'p-6 text-center text-slate-400';
+        td.textContent = 'Belum ada data transaksi pada filter ini.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      list.forEach(function(l, i) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+
+        const td1 = document.createElement('td');
+        td1.className = 'p-2.5';
+        td1.textContent = i + 1;
+
+        const td2 = document.createElement('td');
+        td2.className = 'p-2.5 text-[11px] font-mono';
+        const dIn = document.createElement('div');
+        dIn.textContent = 'In: ' + l.waktuMasuk;
+        const dOut = document.createElement('div');
+        dOut.textContent = 'Out: ' + l.waktuKeluar;
+        const spSt = document.createElement('span');
+        spSt.className = l.status === 'DI DALAM'
+          ? 'px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]'
+          : 'px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]';
+        spSt.textContent = l.status;
+        td2.appendChild(dIn);
+        td2.appendChild(dOut);
+        td2.appendChild(spSt);
+
+        const td3 = document.createElement('td');
+        td3.className = 'p-2.5';
+        const dPlat = document.createElement('div');
+        dPlat.className = 'font-extrabold font-mono';
+        dPlat.textContent = l.plat;
+        const dAgen = document.createElement('div');
+        dAgen.className = 'font-semibold';
+        dAgen.textContent = l.namaAgen;
+        td3.appendChild(dPlat);
+        td3.appendChild(dAgen);
+
+        const td4 = document.createElement('td');
+        td4.className = 'p-2.5';
+        td4.textContent = l.supir;
+
+        const td5 = document.createElement('td');
+        td5.className = 'p-2.5';
+        const dNo = document.createElement('div');
+        dNo.className = 'font-bold text-blue-700';
+        dNo.textContent = l.noDO;
+        const dJml = document.createElement('div');
+        dJml.className = 'font-extrabold';
+        dJml.textContent = l.jumlahDO + ' Tabung';
+        td5.appendChild(dNo);
+        td5.appendChild(dJml);
+        if (l.catatan) {
+          const dCat = document.createElement('div');
+          dCat.className = 'text-[10px] text-slate-400';
+          dCat.textContent = l.catatan;
+          td5.appendChild(dCat);
+        }
+
+        const td6 = document.createElement('td');
+        td6.className = 'p-2.5 text-[11px]';
+        const dS1 = document.createElement('div');
+        dS1.textContent = 'In: ' + l.secMasuk;
+        const dS2 = document.createElement('div');
+        dS2.textContent = 'Out: ' + l.secKeluar;
+        td6.appendChild(dS1);
+        td6.appendChild(dS2);
+
+        const td7 = document.createElement('td');
+        td7.className = 'p-2.5 no-print text-[11px]';
+        if (l.fotoMasuk && l.fotoMasuk !== '-') {
+          const aIn = document.createElement('a');
+          aIn.href = l.fotoMasuk;
+          aIn.target = '_blank';
+          aIn.className = 'text-blue-600 underline mr-2';
+          aIn.textContent = 'Masuk';
+          td7.appendChild(aIn);
+        }
+        if (l.fotoKeluar && l.fotoKeluar !== '-') {
+          const aOut = document.createElement('a');
+          aOut.href = l.fotoKeluar;
+          aOut.target = '_blank';
+          aOut.className = 'text-emerald-600 underline';
+          aOut.textContent = 'Keluar';
+          td7.appendChild(aOut);
+        }
+
+        const td8 = document.createElement('td');
+        td8.className = 'p-2.5 text-center no-print';
+        const btnEd = document.createElement('button');
+        btnEd.className = 'bg-slate-200 hover:bg-slate-300 px-2.5 py-1 rounded font-bold';
+        btnEd.textContent = 'Edit DO';
+        btnEd.onclick = function() { bukaModalEditLog(l.rowIndex); };
+        td8.appendChild(btnEd);
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        tr.appendChild(td4);
+        tr.appendChild(td5);
+        tr.appendChild(td6);
+        tr.appendChild(td7);
+        tr.appendChild(td8);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function resetFilterTanggal() {
+      document.getElementById('filterTanggal').value = '';
+      renderLogAdmin();
+    }
+
+    function cetakPDF() {
+      const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('tglCetakPrint').innerText = 'Sukabumi, ' + tgl;
+      window.print();
+    }
+
+    function downloadCSV() {
+      const nl = String.fromCharCode(10);
+      let csv = 'No,Waktu Masuk,Waktu Keluar,Nama PT Agen,Plat Nomor,Nama Supir,Nomor DO,Jumlah Tabung 3kg,Status,Security Masuk,Security Keluar,Catatan' + nl;
+      currentFilteredLogs.forEach(function(l, i) {
+        csv += [
+          i + 1, '"' + l.waktuMasuk + '"', '"' + l.waktuKeluar + '"',
+          '"' + l.namaAgen + '"', '"' + l.plat + '"', '"' + l.supir + '"',
+          '"' + l.noDO + '"', l.jumlahDO, '"' + l.status + '"',
+          '"' + l.secMasuk + '"', '"' + l.secKeluar + '"', '"' + l.catatan + '"'
+        ].join(',') + nl;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Rekap_Gate_LPG_SPPBE_' + Date.now() + '.csv';
+      a.click();
+    }
+
+    function renderMasterAgen() {
+      const q = document.getElementById('cariMaster').value.toLowerCase();
+      const filtered = db.agen.filter(function(a) {
+        return a.namaAgen.toLowerCase().includes(q) || a.plat.toLowerCase().includes(q) || a.supir.toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById('tbodyMasterAgen');
+      tbody.innerHTML = '';
+
+      filtered.forEach(function(a) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+
+        const td1 = document.createElement('td');
+        td1.className = 'p-2.5 font-semibold';
+        td1.textContent = a.namaAgen;
+
+        const td2 = document.createElement('td');
+        td2.className = 'p-2.5 font-mono font-bold';
+        td2.textContent = a.plat;
+
+        const td3 = document.createElement('td');
+        td3.className = 'p-2.5';
+        td3.textContent = a.supir;
+
+        const td4 = document.createElement('td');
+        td4.className = 'p-2.5 font-bold text-blue-700';
+        td4.textContent = a.noDO || '-';
+
+        const td5 = document.createElement('td');
+        td5.className = 'p-2.5 font-extrabold text-emerald-700';
+        td5.textContent = a.targetDO + ' Tabung';
+
+        const td6 = document.createElement('td');
+        td6.className = 'p-2.5 text-center';
+        const btn = document.createElement('button');
+        btn.className = 'bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 py-1 rounded font-bold';
+        btn.textContent = 'Atur DO';
+        btn.onclick = function() { bukaModalAgen(a.rowIndex); };
+        td6.appendChild(btn);
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        tr.appendChild(td4);
+        tr.appendChild(td5);
+        tr.appendChild(td6);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function bukaModalAgen(rowIndex) {
+      if (rowIndex === -1) {
+        document.getElementById('titleModalAgen').innerText = 'Tambah Armada Agen Baru';
+        document.getElementById('agenRowIndex').value = -1;
+        document.getElementById('formNamaAgen').value = '';
+        document.getElementById('formPlatAgen').value = '';
+        document.getElementById('formSupirAgen').value = '';
+        document.getElementById('formNoDO').value = '';
+        document.getElementById('formTargetDO').value = 560;
+        document.getElementById('formStatusAgen').value = 'Aktif';
+      } else {
+        const a = db.agen.find(function(x) { return x.rowIndex === rowIndex; });
+        if (!a) { return; }
+        document.getElementById('titleModalAgen').innerText = 'Atur DO Harian Agen';
+        document.getElementById('agenRowIndex').value = a.rowIndex;
+        document.getElementById('formNamaAgen').value = a.namaAgen;
+        document.getElementById('formPlatAgen').value = a.plat;
+        document.getElementById('formSupirAgen').value = a.supir;
+        document.getElementById('formNoDO').value = a.noDO;
+        document.getElementById('formTargetDO').value = a.targetDO;
+        document.getElementById('formStatusAgen').value = a.status;
+      }
+      document.getElementById('modalAgen').classList.remove('hidden');
+    }
+
+    async function simpanMasterAgen() {
+      const rowIndex = parseInt(document.getElementById('agenRowIndex').value, 10);
+      const payload = {
+        action: rowIndex === -1 ? 'tambahAgen' : 'updateDOAgen',
+        rowIndex: rowIndex,
+        namaAgen: document.getElementById('formNamaAgen').value.trim().toUpperCase(),
+        plat: document.getElementById('formPlatAgen').value.trim().toUpperCase(),
+        supir: document.getElementById('formSupirAgen').value.trim().toUpperCase(),
+        noDO: document.getElementById('formNoDO').value.trim().toUpperCase(),
+        targetDO: document.getElementById('formTargetDO').value,
+        status: document.getElementById('formStatusAgen').value
+      };
+      if (!payload.namaAgen || !payload.plat) { alert('Nama PT Agen dan Plat Nomor wajib diisi!'); return; }
+
+      document.getElementById('modalAgen').classList.add('hidden');
+      showLoader(true, 'Menyimpan pengaturan DO agen...');
+      try {
+        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const json = await res.json();
+        alert(json.message);
+        loadData();
+      } catch (e) {
+        alert('Gagal menyimpan data agen.');
+      }
+      showLoader(false);
+    }
+
+    function bukaModalEditLog(rowIndex) {
+      const l = db.logs.find(function(x) { return x.rowIndex === rowIndex; });
+      if (!l) { return; }
+      document.getElementById('editLogRow').value = l.rowIndex;
+      document.getElementById('editLogAgen').value = l.namaAgen;
+      document.getElementById('editLogPlat').value = l.plat;
+      document.getElementById('editLogSupir').value = l.supir;
+      document.getElementById('editLogNoDO').value = l.noDO;
+      document.getElementById('editLogJumlah').value = l.jumlahDO;
+      document.getElementById('editLogCatatan').value = l.catatan;
+      document.getElementById('modalEditLog').classList.remove('hidden');
+    }
+
+    async function simpanEditLog() {
+      const payload = {
+        action: 'editLogAdmin',
+        rowIndex: document.getElementById('editLogRow').value,
+        namaAgen: document.getElementById('editLogAgen').value.trim().toUpperCase(),
+        plat: document.getElementById('editLogPlat').value.trim().toUpperCase(),
+        supir: document.getElementById('editLogSupir').value.trim().toUpperCase(),
+        noDO: document.getElementById('editLogNoDO').value.trim().toUpperCase(),
+        jumlahDO: document.getElementById('editLogJumlah').value,
+        catatan: document.getElementById('editLogCatatan').value.trim()
+      };
+      document.getElementById('modalEditLog').classList.add('hidden');
+      showLoader(true, 'Menyimpan koreksi DO...');
+      try {
+        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const json = await res.json();
+        alert(json.message);
+        loadData();
+      } catch (e) {
+        alert('Gagal menyimpan koreksi DO.');
+      }
+      showLoader(false);
+    }
   </script>
 </body>
 </html>
+
 
 
