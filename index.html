@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gate Control LPG 3kg - SPPBE PT. Ladang Nanas Mas</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚛</text></svg>">
+  <script src="https://tailwindcss.com"></script>
+  <link href="https://cloudflare.com" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f1f5f9; }
+    .navy-header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      nav, #viewSecurity, #viewLogin, #adminTabs, #adminStats, #filterTools, .no-print { display: none !important; }
+      #viewAdmin, #tabRekapAdmin, #printArea { display: block !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; border: none !important; }
+      #kopPrint, #ttdPrint { display: block !important; }
+      table { width: 100% !important; border-collapse: collapse !important; font-size: 10px !important; }
+      th, td { border: 1px solid #333 !important; padding: 5px 6px !important; color: #000 !important; }
+      th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <nav class="navy-header text-white shadow-lg sticky top-0 z-40 border-b-4 border-amber-500">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="bg-amber-500 text-slate-950 p-2.5 rounded-xl font-bold text-lg shadow">
+          <i class="fas fa-truck-moving"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm md:text-base tracking-wide">SPPBE PT. LADANG NANAS MAS</h1>
+          <p class="text-[11px] text-amber-400 font-medium">Sistem Gate Control Truk Agen LPG 3kg</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnNavAdmin" onclick="switchView('login')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition shadow">
+          <i class="fas fa-user-tie mr-1"></i> Admin DO
+        </button>
+        <button id="btnNavSec" onclick="switchView('security')" class="hidden bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">
+          <i class="fas fa-shield-halved mr-1"></i> Pos Security
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="loader" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white">
+    <div class="animate-spin rounded-full h-12 w-12 border-4 border-amber-500 border-t-transparent mb-3"></div>
+    <p id="loaderText" class="text-sm font-medium">Menghubungkan ke server SPPBE...</p>
+  </div>
+
+  <main id="viewSecurity" class="max-w-5xl mx-auto p-4 pb-20 space-y-5">
+    <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md flex flex-wrap justify-between items-center gap-3 border border-slate-700">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div>
+          <p class="text-[11px] text-slate-400 uppercase tracking-wider">Pos Gerbang Utama SPPBE</p>
+          <p class="text-sm font-bold text-amber-400">Real-Time Gate Monitoring</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p id="clock" class="font-mono font-bold text-xl text-white">--:--:--</p>
+        <p id="dateNow" class="text-[11px] text-slate-400">-</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="border-b pb-3 flex justify-between items-center">
+          <h2 class="font-extrabold text-sm text-slate-800 uppercase flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            Catat Truk Masuk (Gate In)
+          </h2>
+          <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">LPG 3 KG</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">1. Petugas Security Jaga</label>
+          <select id="secJaga" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium">
+            <option value="">-- Pilih Nama Security --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">2. Pilih Armada / Plat Nomor Agen</label>
+          <select id="pilihArmada" onchange="onPilihArmada()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+            <option value="">-- Pilih Plat Nomor Truk Agen --</option>
+            <option value="MANUAL">+ Input Plat Nomor Baru / Cadangan</option>
+          </select>
+        </div>
+
+        <div id="boxInfoAgen" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-1">
+          <p class="font-bold text-slate-800" id="dispNamaAgen">-</p>
+          <p class="text-slate-600">Info DO Admin: <span id="dispInfoDO" class="font-bold text-emerald-700">-</span></p>
+        </div>
+
+        <div id="boxManualAgen" class="hidden space-y-2">
+          <input type="text" id="manualNamaAgen" placeholder="Nama PT Agen (Contoh: PT. BEKASI MAJU GAS)" class="w-full p-2.5 border rounded-xl text-xs uppercase">
+          <input type="text" id="manualPlat" placeholder="Plat Nomor (Contoh: F 1234 XX)" class="w-full p-2.5 border rounded-xl text-xs uppercase font-mono">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">3. Nama Supir yang Membawa Truk</label>
+          <input type="text" id="inputSupir" placeholder="Nama Supir saat ini" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase font-medium">
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-bold text-slate-600">4. Foto Mobil Agen Masuk</label>
+            <button type="button" onclick="startCamera('in')" class="text-xs text-blue-600 font-semibold hover:underline">
+              <i class="fas fa-sync-alt"></i> Reset Kamera
+            </button>
+          </div>
+          <div class="relative bg-slate-900 rounded-xl overflow-hidden aspect-[4/3] flex items-center justify-center">
+            <video id="videoIn" autoplay playsinline class="w-full h-full object-cover"></video>
+            <canvas id="canvasIn" class="hidden"></canvas>
+            <img id="previewIn" class="hidden w-full h-full object-cover" />
+          </div>
+          <button type="button" onclick="capturePhoto('in')" class="mt-2 w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold">
+            <i class="fas fa-camera mr-1"></i> Ambil Foto Mobil Masuk
+          </button>
+        </div>
+
+        <button onclick="submitGateIn()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow-md transition text-sm">
+          <i class="fas fa-arrow-right-to-bracket mr-1"></i> SIMPAN & MASUK ANTRIAN
+        </button>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+        <div class="border-b pb-3 mb-3 flex justify-between items-center">
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-800 uppercase">Tabel Antrian Truk Di Dalam Area</h2>
+            <p class="text-[11px] text-slate-400">Klik tombol Proses Keluar saat truk selesai muat & keluar gerbang</p>
+          </div>
+          <button onclick="loadData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">
+            <i class="fas fa-rotate"></i> Refresh (<span id="countAntrian">0</span>)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-900 text-white uppercase text-[11px]">
+              <tr>
+                <th class="p-2.5">No</th>
+                <th class="p-2.5">Jam Masuk</th>
+                <th class="p-2.5">Plat & PT Agen</th>
+                <th class="p-2.5">Supir</th>
+                <th class="p-2.5">Jatah DO</th>
+                <th class="p-2.5 text-center">Aksi Keluar</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAntrian" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="modalGateOut" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-md shadow-2xl space-y-3">
+      <div class="border-b pb-2 flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-slate-800">Konfirmasi Truk Keluar (Gate Out)</h3>
+        <button onclick="tutupModalOut()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+      </div>
+      <input type="hidden" id="outRowIndex">
+      <input type="hidden" id="outPlatHidden">
+
+      <div class="bg-slate-50 p-3 rounded-xl border text-xs space-y-1">
+        <p class="font-extrabold text-sm text-slate-900" id="outInfoPlat">-</p>
+        <p class="text-slate-600" id="outInfoAgen">-</p>
+        <p class="text-emerald-700 font-bold" id="outInfoDO">-</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Petugas Security yang Melepas</label>
+        <select id="secKeluar" class="w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-semibold"></select>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label class="block text-xs font-bold text-slate-600">Foto Mobil & Muatan Keluar (Wajib)</label>
+          <button type="button" onclick="startCamera('out')" class="text-xs text-blue-600 font-semibold">Ulangi Kamera</button>
+        </div>
+        <div class="relative bg-slate-900 rounded-xl overflow-hidden aspect-[4/3] flex items-center justify-center">
+          <video id="videoOut" autoplay playsinline class="w-full h-full object-cover"></video>
+          <canvas id="canvasOut" class="hidden"></canvas>
+          <img id="previewOut" class="hidden w-full h-full object-cover" />
+        </div>
+        <button type="button" onclick="capturePhoto('out')" class="mt-2 w-full py-2 bg-slate-800 text-white rounded-xl text-xs font-bold">
+          <i class="fas fa-camera mr-1"></i> Ambil Foto Mobil Keluar
+        </button>
+      </div>
+
+      <button onclick="submitGateOut()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-xs shadow">
+        KONFIRMASI KELUAR GERBANG
+      </button>
+    </div>
+  </div>
+
+  <section id="viewLogin" class="hidden max-w-sm mx-auto p-4 mt-10">
+    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+          <i class="fas fa-lock"></i>
+        </div>
+        <h2 class="font-extrabold text-lg text-slate-800">Login Admin DO / Manajer</h2>
+        <p class="text-xs text-slate-500">SPPBE PT. Ladang Nanas Mas</p>
+      </div>
+      <div class="space-y-3">
+        <input type="text" id="loginUser" placeholder="Username (fitria / abdulpatah)" class="w-full p-3 bg-slate-50 border rounded-xl text-sm">
+        <input type="password" id="loginPass" placeholder="Kata Sandi" class="w-full p-3 bg-slate-50 border rounded-xl text-sm">
+        <button onclick="prosesLogin()" class="w-full py-3 navy-header text-amber-400 font-extrabold rounded-xl text-sm shadow">
+          MASUK DASHBOARD DO
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewAdmin" class="hidden max-w-6xl mx-auto p-4 pb-20 space-y-4">
+    <div id="adminTabs" class="flex flex-wrap gap-2 border-b border-slate-300 pb-3">
+      <button id="btnTabRekap" onclick="switchAdminTab('rekap')" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-amber-400">Laporan & Koreksi DO</button>
+      <button id="btnTabMaster" onclick="switchAdminTab('master')" class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border">Atur DO Harian & Master Agen</button>
+    </div>
+
+    <div id="tabRekapAdmin" class="space-y-4">
+      <div id="adminStats" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl border shadow-sm">
+          <p class="text-xs text-slate-400">Total Truk (Filter)</p>
+          <p id="statTruk" class="text-2xl font-extrabold text-slate-800">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border shadow-sm">
+          <p class="text-xs text-slate-400">Sedang Di Dalam</p>
+          <p id="statDalam" class="text-2xl font-extrabold text-amber-500">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border shadow-sm">
+          <p class="text-xs text-slate-400">Sudah Keluar</p>
+          <p id="statKeluar" class="text-2xl font-extrabold text-emerald-600">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border shadow-sm">
+          <p class="text-xs text-slate-400">Total Tabung DO (3kg)</p>
+          <p id="statTabung" class="text-2xl font-extrabold text-blue-600">0</p>
+        </div>
+      </div>
+
+      <div id="printArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div id="kopPrint" class="hidden text-center border-b-2 border-black pb-3 mb-4">
+          <h2 class="text-lg font-extrabold uppercase">SPPBE PT. LADANG NANAS MAS</h2>
+          <p class="text-xs">Laporan Rekapitulasi Keluar Masuk Armada Agen LPG 3 Kg</p>
+          <p id="labelPeriodePrint" class="text-xs font-bold mt-1">Periode: Semua Data</p>
+        </div>
+
+        <div id="filterTools" class="p-4 border-b bg-slate-50 flex flex-wrap gap-2 justify-between items-center">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="date" id="filterTanggal" onchange="renderLogAdmin()" class="px-3 py-1.5 border rounded-lg text-xs bg-white">
+            <button onclick="resetFilterTanggal()" class="px-2.5 py-1.5 bg-slate-200 rounded-lg text-xs font-bold">Semua Tanggal</button>
+            <input type="text" id="cariLog" onkeyup="renderLogAdmin()" placeholder="Cari agen / plat..." class="px-3 py-1.5 border rounded-lg text-xs bg-white">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+              <i class="fas fa-file-excel mr-1"></i> Download Excel (.csv)
+            </button>
+            <button onclick="cetakPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+              <i class="fas fa-file-pdf mr-1"></i> Cetak / PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+              <tr>
+                <th class="p-2.5">No</th>
+                <th class="p-2.5">Masuk / Keluar</th>
+                <th class="p-2.5">PT Agen & Plat</th>
+                <th class="p-2.5">Supir</th>
+                <th class="p-2.5">No DO & Tabung</th>
+                <th class="p-2.5">Security</th>
+                <th class="p-2.5 no-print">Foto</th>
+                <th class="p-2.5 text-center no-print">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLogAdmin" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <div id="ttdPrint" class="hidden mt-8 pt-4">
+          <div class="flex justify-between text-xs px-8">
+            <div class="text-center">
+              <p>Mengetahui,</p>
+              <p class="font-bold">Manajer Operasional</p>
+              <br><br><br>
+              <p class="underline font-bold">( ABDULFATAH )</p>
+            </div>
+            <div class="text-center">
+              <p id="tglCetakPrint">Sukabumi, -</p>
+              <p class="font-bold">Admin DO SPPBE</p>
+              <br><br><br>
+              <p class="underline font-bold">( FITRIA NUR AZZAHRA )</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabMasterAdmin" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-4 border-b flex flex-wrap gap-2 justify-between items-center">
+        <div>
+          <h3 class="font-extrabold text-sm text-slate-800">Pengaturan DO Harian & Master Armada Agen</h3>
+          <p class="text-[11px] text-slate-400">Klik Atur DO pada baris agen untuk menetapkan Nomor DO & Jumlah Tabung hari ini</p>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="cariMaster" onkeyup="renderMasterAgen()" placeholder="Cari agen / plat..." class="px-3 py-1.5 border rounded-lg text-xs bg-slate-50">
+          <button onclick="bukaModalAgen(-1)" class="bg-slate-900 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-bold">
+            <i class="fas fa-plus mr-1"></i> Tambah Armada
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+            <tr>
+              <th class="p-2.5">Nama PT Agen</th>
+              <th class="p-2.5">Plat Nomor</th>
+              <th class="p-2.5">Supir Default</th>
+              <th class="p-2.5">No DO Harian</th>
+              <th class="p-2.5">Jatah Tabung</th>
+              <th class="p-2.5 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMasterAgen" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div id="modalAgen" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3 text-xs">
+      <h3 id="titleModalAgen" class="font-extrabold text-base text-slate-800 border-b pb-2">Atur DO Harian Agen</h3>
+Nama PT Agen
+Plat Nomor
+Supir Default
+Nomor DO Harian
+Jumlah Tabung DO
+Status Armada
+Aktif
+Nonaktif
+
+
+
+Batal
+Simpan DO
+
+
+Koreksi Data DO Transaksi
+
+Nama PT Agen
+Plat Nomor
+Nama Supir
+Nomor DO
+Jumlah Tabung DO
+Catatan Admin DO
+Batal
+Simpan Koreksi
+```html
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycby0x9bvLTz39PRy7d5HCsn4LADIhBz88RhIoZ21lIvRTHTd9OvtFuiUlSsl77KTx2afLg/exec';
+
+    let db = { agen: [], security: [], logs: [] };
+    let fotoInBase64 = '';
+    let fotoOutBase64 = '';
+    let currentFilteredLogs = [];
+
+    setInterval(function() {
+      const now = new Date();
+      document.getElementById('clock').innerText = now.toLocaleTimeString('id-ID');
+      document.getElementById('dateNow').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }, 1000);
+
+    window.onload = function() {
+      loadData();
+      startCamera('in');
+    };
+
+    function showLoader(show, text) {
+      document.getElementById('loaderText').innerText = text || 'Memproses...';
+      document.getElementById('loader').classList.toggle('hidden', !show);
+    }
+
+    async function loadData() {
+      showLoader(true, 'Memuat data SPPBE...');
+      try {
+        const res = await fetch(API_URL + '?action=init');
+        const json = await res.json();
+        if (json.status === 'success') {
+          db = json;
+          renderDropdowns();
+          renderAntrianSecurity();
+          renderLogAdmin();
+          renderMasterAgen();
+        }
+      } catch (e) {
+        alert('Gagal terhubung ke server database. Periksa koneksi internet Anda.');
+      }
+      showLoader(false);
+    }
+
+    function renderDropdowns() {
+      const secIn = document.getElementById('secJaga');
+      const secOut = document.getElementById('secKeluar');
+      const curIn = secIn.value;
+      const curOut = secOut.value;
+
+      let optSec = '<option value="">-- Pilih Nama Security --</option>';
+      db.security.forEach(function(s) {
+        optSec += '<option value="' + s.nama + '">' + s.nama + ' (Shift ' + s.shift + ')</option>';
+      });
+      secIn.innerHTML = optSec;
+      secOut.innerHTML = optSec;
+      if (curIn) secIn.value = curIn;
+      if (curOut) secOut.value = curOut;
+
+      const selArmada = document.getElementById('pilihArmada');
+      let optArm = '<option value="">-- Pilih Plat Nomor Truk Agen --</option>';
+      db.agen.forEach(function(a, idx) {
+        if (a.status === 'Aktif') {
+          optArm += '<option value="' + idx + '">' + a.plat + ' — ' + a.namaAgen + '</option>';
+        }
+      });
+      optArm += '<option value="MANUAL">+ Input Plat Nomor Baru / Cadangan</option>';
+      selArmada.innerHTML = optArm;
+    }
+
+    function onPilihArmada() {
+      const val = document.getElementById('pilihArmada').value;
+      const boxInfo = document.getElementById('boxInfoAgen');
+      const boxManual = document.getElementById('boxManualAgen');
+
+      if (val === 'MANUAL') {
+        boxInfo.classList.add('hidden');
+        boxManual.classList.remove('hidden');
+        document.getElementById('inputSupir').value = '';
+      } else if (val !== '' && db.agen[val]) {
+        const a = db.agen[val];
+        boxManual.classList.add('hidden');
+        boxInfo.classList.remove('hidden');
+        document.getElementById('dispNamaAgen').innerText = a.namaAgen + ' (' + a.plat + ')';
+        document.getElementById('dispInfoDO').innerText = (a.noDO ? 'No DO: ' + a.noDO + ' | ' : '') + a.targetDO + ' Tabung';
+        document.getElementById('inputSupir').value = a.supir;
+      } else {
+        boxInfo.classList.add('hidden');
+        boxManual.classList.add('hidden');
+      }
+    }
+
+    async function startCamera(mode) {
+      const isIn = mode === 'in';
+      if (isIn) fotoInBase64 = ''; else fotoOutBase64 = '';
+
+      const video = document.getElementById(isIn ? 'videoIn' : 'videoOut');
+      const preview = document.getElementById(isIn ? 'previewIn' : 'previewOut');
+      preview.classList.add('hidden');
+      video.classList.remove('hidden');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = stream;
+      } catch (e) {
+        alert('Izinkan akses kamera pada browser untuk mengambil foto truk.');
+      }
+    }
+
+    function capturePhoto(mode) {
+      const isIn = mode === 'in';
+      const video = document.getElementById(isIn ? 'videoIn' : 'videoOut');
+      const canvas = document.getElementById(isIn ? 'canvasIn' : 'canvasOut');
+      const preview = document.getElementById(isIn ? 'previewIn' : 'previewOut');
+
+      canvas.width = 480;
+      canvas.height = 360;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+      if (isIn) fotoInBase64 = dataUrl; else fotoOutBase64 = dataUrl;
+      preview.src = dataUrl;
+      preview.classList.remove('hidden');
+      video.classList.add('hidden');
+    }
+
+    async function submitGateIn() {
+      const sec = document.getElementById('secJaga').value;
+      const pilih = document.getElementById('pilihArmada').value;
+      const supir = document.getElementById('inputSupir').value.trim().toUpperCase();
+
+      if (!sec) { alert('Pilih nama petugas Security jaga!'); return; }
+      if (!pilih) { alert('Pilih armada / plat nomor truk agen!'); return; }
+      if (!supir) { alert('Isi nama supir yang membawa kendaraan!'); return; }
+      if (!fotoInBase64) { alert('Ambil foto mobil agen masuk terlebih dahulu!'); return; }
+
+      let namaAgen = '', plat = '', noDO = '-', jumlahDO = 0;
+      if (pilih === 'MANUAL') {
+        namaAgen = document.getElementById('manualNamaAgen').value.trim().toUpperCase();
+        plat = document.getElementById('manualPlat').value.trim().toUpperCase();
+        if (!namaAgen || !plat) { alert('Isi Nama PT Agen dan Plat Nomor!'); return; }
+      } else {
+        const a = db.agen[pilih];
+        namaAgen = a.namaAgen;
+        plat = a.plat;
+        noDO = a.noDO || '-';
+        jumlahDO = a.targetDO || 0;
+      }
+
+      showLoader(true, 'Mencatat truk masuk & mengunggah foto...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'gateIn', secMasuk: sec, namaAgen: namaAgen,
+            plat: plat, supir: supir, noDO: noDO, jumlahDO: jumlahDO, foto: fotoInBase64
+          })
+        });
+        const json = await res.json();
+        alert(json.message);
+        document.getElementById('pilihArmada').value = '';
+        onPilihArmada();
+        startCamera('in');
+        loadData();
+      } catch (e) {
+        alert('Gagal menyimpan data truk masuk.');
+      }
+      showLoader(false);
+    }
+
+    function renderAntrianSecurity() {
+      const aktif = db.logs.filter(function(l) { return l.status === 'DI DALAM'; });
+      document.getElementById('countAntrian').innerText = aktif.length;
+      const tbody = document.getElementById('tbodyAntrian');
+
+      if (aktif.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada truk agen yang sedang antre di dalam area.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = aktif.map(function(l, i) {
+        return '<tr class="hover:bg-amber-50/50">' +
+          '<td class="p-2.5 font-bold">' + (i + 1) + '</td>' +
+          '<td class="p-2.5 whitespace-nowrap font-mono text-[11px]">' + l.waktuMasuk + '</td>' +
+          '<td class="p-2.5"><span class="font-extrabold text-slate-900 bg-amber-200 px-1.5 py-0.5 rounded font-mono">' + l.plat + '</span><br><span class="text-[11px] font-semibold text-slate-700">' + l.namaAgen + '</span></td>' +
+          '<td class="p-2.5 font-semibold">' + l.supir + '</td>' +
+          '<td class="p-2.5"><span class="font-bold text-emerald-700">' + l.jumlahDO + ' Tbg</span><br><span class="text-[10px] text-slate-400">' + l.noDO + '</span></td>' +
+          '<td class="p-2.5 text-center"><button onclick="bukaModalOut(' + l.rowIndex + ')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm">Proses Keluar</button></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function bukaModalOut(rowIndex) {
+      const log = db.logs.find(function(x) { return x.rowIndex === rowIndex; });
+      if (!log) return;
+
+      document.getElementById('outRowIndex').value = log.rowIndex;
+      document.getElementById('outPlatHidden').value = log.plat;
+      document.getElementById('outInfoPlat').innerText = log.plat + ' — Supir: ' + log.supir;
+      document.getElementById('outInfoAgen').innerText = log.namaAgen;
+      document.getElementById('outInfoDO').innerText = 'Data DO Admin: ' + log.noDO + ' (' + log.jumlahDO + ' Tabung 3kg)';
+
+      const secInVal = document.getElementById('secJaga').value;
+      if (secInVal) document.getElementById('secKeluar').value = secInVal;
+
+      document.getElementById('modalGateOut').classList.remove('hidden');
+      startCamera('out');
+    }
+
+    function tutupModalOut() {
+      document.getElementById('modalGateOut').classList.add('hidden');
+    }
+
+    async function submitGateOut() {
+      const secKeluar = document.getElementById('secKeluar').value;
+      if (!secKeluar) { alert('Pilih petugas Security yang melepas kendaraan!'); return; }
+      if (!fotoOutBase64) { alert('Ambil foto mobil keluar terlebih dahulu!'); return; }
+
+      const payload = {
+        action: 'gateOut',
+        rowIndex: document.getElementById('outRowIndex').value,
+        plat: document.getElementById('outPlatHidden').value,
+        secKeluar: secKeluar,
+        foto: fotoOutBase64
+      };
+
+      tutupModalOut();
+      showLoader(true, 'Menyimpan foto keluar & memperbarui status...');
+      try {
+        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const json = await res.json();
+        alert(json.message);
+        loadData();
+      } catch (e) {
+        alert('Gagal menyimpan data kendaraan keluar.');
+      }
+      showLoader(false);
+    }
+function switchView(view) {
+document.getElementById('viewSecurity').classList.toggle('hidden', view !== 'security');
+document.getElementById('viewLogin').classList.toggle('hidden', view !== 'login');
+document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
+document.getElementById('btnNavAdmin').classList.toggle('hidden', view !== 'security');
+document.getElementById('btnNavSec').classList.toggle('hidden', view === 'security');
+}
+async function prosesLogin() {
+const u = document.getElementById('loginUser').value;
+const p = document.getElementById('loginPass').value;
+showLoader(true, 'Memverifikasi akun Admin DO...');
+try {
+const res = await fetch(API_URL, {
+method: 'POST',
+body: JSON.stringify({ action: 'login', username: u, password: p })
+});
+const json = await res.json();
+if (json.status === 'success') {
+switchView('admin');
+} else {
+alert(json.message);
+}
+} catch (e) {
+alert('Gagal terhubung ke server login.');
+}
+showLoader(false);
+}
+function switchAdminTab(tab) {
+document.getElementById('tabRekapAdmin').classList.toggle('hidden', tab !== 'rekap');
+document.getElementById('tabMasterAdmin').classList.toggle('hidden', tab !== 'master');
+document.getElementById('btnTabRekap').className = tab === 'rekap'
+? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-amber-400'
+: 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border';
+document.getElementById('btnTabMaster').className = tab === 'master'
+? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-amber-400'
+: 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border';
+}
+function renderLogAdmin() {
+const tglVal = document.getElementById('filterTanggal').value;
+const q = document.getElementById('cariLog').value.toLowerCase();
+let list = db.logs;
+if (tglVal) {
+const parts = tglVal.split('-');
+const target = parts[2] + '/' + parts[1] + '/' + parts[0];
+list = list.filter(function(l) { return l.waktuMasuk.includes(target); });
+document.getElementById('labelPeriodePrint').innerText = 'Tanggal Laporan: ' + target;
+} else {
+document.getElementById('labelPeriodePrint').innerText = 'Periode: Semua Data Transaksi';
+}
+if (q) {
+list = list.filter(function(l) {
+return l.namaAgen.toLowerCase().includes(q) || l.plat.toLowerCase().includes(q) || l.supir.toLowerCase().includes(q);
+});
+}
+currentFilteredLogs = list;
+document.getElementById('statTruk').innerText = list.length;
+document.getElementById('statDalam').innerText = list.filter(function(l) { return l.status === 'DI DALAM'; }).length;
+document.getElementById('statKeluar').innerText = list.filter(function(l) { return l.status === 'KELUAR'; }).length;
+const totalTbg = list.reduce(function(sum, l) { return sum + Number(l.jumlahDO || 0); }, 0);
+document.getElementById('statTabung').innerText = totalTbg.toLocaleString('id-ID');
+const tbody = document.getElementById('tbodyLogAdmin');
+if (list.length === 0) {
+tbody.innerHTML = 'Belum ada data transaksi pada filter ini.';
+return;
+}
+tbody.innerHTML = list.map(function(l, i) {
+const stBadge = l.status === 'DI DALAM'
+? 'DI DALAM'
+: 'KELUAR';
+const linkIn = l.fotoMasuk && l.fotoMasuk !== '-' ? 'Masuk' : '-';
+const linkOut = l.fotoKeluar && l.fotoKeluar !== '-' ? ' | Keluar' : '';
+return '' +
+'' + (i + 1) + '' +
+'In: ' + l.waktuMasuk + '
+Out: ' + l.waktuKeluar + '
+' + stBadge + '' +
+'' + l.plat + '
+' + l.namaAgen + '' +
+'' + l.supir + '' +
+'' + l.noDO + '
+' + l.jumlahDO + ' Tabung' + (l.catatan ? '
+' + l.catatan + '' : '') + '' +
+'In: ' + l.secMasuk + '
+Out: ' + l.secKeluar + '' +
+'' + linkIn + linkOut + '' +
+'Edit DO' +
+'';
+}).join('');
+}
+function resetFilterTanggal() {
+document.getElementById('filterTanggal').value = '';
+renderLogAdmin();
+}
+function cetakPDF() {
+const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+document.getElementById('tglCetakPrint').innerText = 'Sukabumi, ' + tgl;
+window.print();
+}
+function downloadCSV() {
+let csv = 'No,Waktu Masuk,Waktu Keluar,Nama PT Agen,Plat Nomor,Nama Supir,Nomor DO,Jumlah Tabung 3kg,Status,Security Masuk,Security Keluar,Catatan\n';
+currentFilteredLogs.forEach(function(l, i) {
+csv += [
+i + 1, '"' + l.waktuMasuk + '"', '"' + l.waktuKeluar + '"',
+'"' + l.namaAgen + '"', '"' + l.plat + '"', '"' + l.supir + '"',
+'"' + l.noDO + '"', l.jumlahDO, '"' + l.status + '"',
+'"' + l.secMasuk + '"', '"' + l.secKeluar + '"', '"' + l.catatan + '"'
+].join(',') + '\n';
+});
+const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'Rekap_Gate_LPG_SPPBE_' + Date.now() + '.csv';
+a.click();
+}
+function renderMasterAgen() {
+const q = document.getElementById('cariMaster').value.toLowerCase();
+const filtered = db.agen.filter(function(a) {
+return a.namaAgen.toLowerCase().includes(q) || a.plat.toLowerCase().includes(q) || a.supir.toLowerCase().includes(q);
+});
+document.getElementById('tbodyMasterAgen').innerHTML = filtered.map(function(a) {
+return '' +
+'' + a.namaAgen + '' +
+'' + a.plat + '' +
+'' + a.supir + '' +
+'' + (a.noDO || '-') + '' +
+'' + a.targetDO + ' Tabung' +
+'Atur DO' +
+'';
+}).join('');
+}
+function bukaModalAgen(rowIndex) {
+if (rowIndex === -1) {
+document.getElementById('titleModalAgen').innerText = 'Tambah Armada Agen Baru';
+document.getElementById('agenRowIndex').value = -1;
+document.getElementById('formNamaAgen').value = '';
+document.getElementById('formPlatAgen').value = '';
+document.getElementById('formSupirAgen').value = '';
+document.getElementById('formNoDO').value = '';
+document.getElementById('formTargetDO').value = 560;
+document.getElementById('formStatusAgen').value = 'Aktif';
+} else {
+const a = db.agen.find(function(x) { return x.rowIndex === rowIndex; });
+if (!a) return;
+document.getElementById('titleModalAgen').innerText = 'Atur DO Harian Agen';
+document.getElementById('agenRowIndex').value = a.rowIndex;
+document.getElementById('formNamaAgen').value = a.namaAgen;
+document.getElementById('formPlatAgen').value = a.plat;
+document.getElementById('formSupirAgen').value = a.supir;
+document.getElementById('formNoDO').value = a.noDO;
+document.getElementById('formTargetDO').value = a.targetDO;
+document.getElementById('formStatusAgen').value = a.status;
+}
+document.getElementById('modalAgen').classList.remove('hidden');
+}
+async function simpanMasterAgen() {
+const rowIndex = parseInt(document.getElementById('agenRowIndex').value, 10);
+const payload = {
+action: rowIndex === -1 ? 'tambahAgen' : 'updateDOAgen',
+rowIndex: rowIndex,
+namaAgen: document.getElementById('formNamaAgen').value.trim().toUpperCase(),
+plat: document.getElementById('formPlatAgen').value.trim().toUpperCase(),
+supir: document.getElementById('formSupirAgen').value.trim().toUpperCase(),
+noDO: document.getElementById('formNoDO').value.trim().toUpperCase(),
+targetDO: document.getElementById('formTargetDO').value,
+status: document.getElementById('formStatusAgen').value
+};
+if (!payload.namaAgen || !payload.plat) { alert('Nama PT Agen dan Plat Nomor wajib diisi!'); return; }
+document.getElementById('modalAgen').classList.add('hidden');
+showLoader(true, 'Menyimpan pengaturan DO agen...');
+try {
+const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+const json = await res.json();
+alert(json.message);
+loadData();
+} catch (e) {
+alert('Gagal menyimpan data agen.');
+}
+showLoader(false);
+}
+function bukaModalEditLog(rowIndex) {
+const l = db.logs.find(function(x) { return x.rowIndex === rowIndex; });
+if (!l) return;
+document.getElementById('editLogRow').value = l.rowIndex;
+document.getElementById('editLogAgen').value = l.namaAgen;
+document.getElementById('editLogPlat').value = l.plat;
+document.getElementById('editLogSupir').value = l.supir;
+document.getElementById('editLogNoDO').value = l.noDO;
+document.getElementById('editLogJumlah').value = l.jumlahDO;
+document.getElementById('editLogCatatan').value = l.catatan;
+document.getElementById('modalEditLog').classList.remove('hidden');
+}
+async function simpanEditLog() {
+const payload = {
+action: 'editLogAdmin',
+rowIndex: document.getElementById('editLogRow').value,
+namaAgen: document.getElementById('editLogAgen').value.trim().toUpperCase(),
+plat: document.getElementById('editLogPlat').value.trim().toUpperCase(),
+supir: document.getElementById('editLogSupir').value.trim().toUpperCase(),
+noDO: document.getElementById('editLogNoDO').value.trim().toUpperCase(),
+jumlahDO: document.getElementById('editLogJumlah').value,
+catatan: document.getElementById('editLogCatatan').value.trim()
+};
+document.getElementById('modalEditLog').classList.add('hidden');
+showLoader(true, 'Menyimpan koreksi DO...');
+try {
+const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+const json = await res.json();
+alert(json.message);
+loadData();
+} catch (e) {
+alert('Gagal menyimpan koreksi DO.');
+}
+showLoader(false);
+}
+
+
